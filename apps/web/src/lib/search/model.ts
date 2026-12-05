@@ -27,6 +27,7 @@ export type AppPath =
   | '/legends/journal'
   | '/world-map'
   | '/nickname-dwarves'
+  | '/roleplay'
   | '/activity-logs'
   | '/settings'
   | '/settings/account'
@@ -141,6 +142,12 @@ export const PAGES: PageEntry[] = [
     title: 'Nickname Dwarves',
     detail: 'Give your dwarves names that stick',
     keywords: 'rename nicknames naming',
+  },
+  {
+    to: '/roleplay',
+    title: 'Role play',
+    detail: 'Put your dwarves on stage and play a scene',
+    keywords: 'roleplay scene story cast ties grudges friends kin meet log journal fiction',
   },
   {
     to: '/activity-logs',

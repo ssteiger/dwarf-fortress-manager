@@ -6,6 +6,7 @@ import {
   BookOpenIcon,
   ClipboardListIcon,
   DatabaseIcon,
+  DramaIcon,
   GlobeIcon,
   HammerIcon,
   LibraryIcon,
@@ -76,6 +77,7 @@ const NAV = [
   { title: 'Overview', url: '/fortress', icon: MountainIcon },
   { title: 'Dwarves and creatures', url: '/fortress/dwarves-and-creatures', icon: PawPrintIcon },
   { title: 'Citizens', url: '/fortress/citizens', icon: UsersIcon, matchPrefix: true },
+  { title: 'Role play', url: '/roleplay', icon: DramaIcon, matchPrefix: true },
   { title: 'The Dead', url: '/fortress/dead', icon: SkullIcon },
   { title: 'Items', url: '/fortress/items', icon: PackageIcon },
   { title: 'Work', url: '/fortress/work', icon: HammerIcon },
@@ -90,6 +92,7 @@ const NAV = [
 function headerTitle(pathname: string): string {
   if (pathname.startsWith('/legends')) return 'Legends'
   if (pathname.startsWith('/world-map')) return 'World map'
+  if (pathname.startsWith('/roleplay')) return 'Role play'
   if (pathname.startsWith('/fortress')) return 'Fortress'
   if (pathname.startsWith('/activity-logs')) return 'Worker logs'
   if (pathname.startsWith('/settings')) return 'Settings'

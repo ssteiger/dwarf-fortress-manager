@@ -19,10 +19,13 @@ import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppSettingsRouteRouteImport } from './routes/_authenticated/_app/settings/route'
 import { Route as AuthenticatedAppWorldMapIndexRouteImport } from './routes/_authenticated/_app/world-map/index'
 import { Route as AuthenticatedAppSettingsIndexRouteImport } from './routes/_authenticated/_app/settings/index'
+import { Route as AuthenticatedAppRoleplayIndexRouteImport } from './routes/_authenticated/_app/roleplay/index'
 import { Route as AuthenticatedAppNicknameDwarvesIndexRouteImport } from './routes/_authenticated/_app/nickname-dwarves/index'
 import { Route as AuthenticatedAppLegendsIndexRouteImport } from './routes/_authenticated/_app/legends/index'
 import { Route as AuthenticatedAppFortressIndexRouteImport } from './routes/_authenticated/_app/fortress/index'
 import { Route as AuthenticatedAppActivityLogsIndexRouteImport } from './routes/_authenticated/_app/activity-logs/index'
+import { Route as AuthenticatedAppRoleplayWebRouteImport } from './routes/_authenticated/_app/roleplay/web'
+import { Route as AuthenticatedAppRoleplayTabsRouteImport } from './routes/_authenticated/_app/roleplay/tabs'
 import { Route as AuthenticatedAppSettingsNotificationsIndexRouteImport } from './routes/_authenticated/_app/settings/notifications/index'
 import { Route as AuthenticatedAppSettingsLegendsIndexRouteImport } from './routes/_authenticated/_app/settings/legends/index'
 import { Route as AuthenticatedAppSettingsConnectionIndexRouteImport } from './routes/_authenticated/_app/settings/connection/index'
@@ -97,6 +100,12 @@ const AuthenticatedAppSettingsIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedAppSettingsRouteRoute,
   } as any)
+const AuthenticatedAppRoleplayIndexRoute =
+  AuthenticatedAppRoleplayIndexRouteImport.update({
+    id: '/roleplay/',
+    path: '/roleplay/',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
 const AuthenticatedAppNicknameDwarvesIndexRoute =
   AuthenticatedAppNicknameDwarvesIndexRouteImport.update({
     id: '/nickname-dwarves/',
@@ -119,6 +128,18 @@ const AuthenticatedAppActivityLogsIndexRoute =
   AuthenticatedAppActivityLogsIndexRouteImport.update({
     id: '/activity-logs/',
     path: '/activity-logs/',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppRoleplayWebRoute =
+  AuthenticatedAppRoleplayWebRouteImport.update({
+    id: '/roleplay/web',
+    path: '/roleplay/web',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppRoleplayTabsRoute =
+  AuthenticatedAppRoleplayTabsRouteImport.update({
+    id: '/roleplay/tabs',
+    path: '/roleplay/tabs',
     getParentRoute: () => AuthenticatedAppRoute,
   } as any)
 const AuthenticatedAppSettingsNotificationsIndexRoute =
@@ -261,10 +282,13 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedAppSettingsRouteRouteWithChildren
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/register/': typeof AuthRegisterIndexRoute
+  '/roleplay/tabs': typeof AuthenticatedAppRoleplayTabsRoute
+  '/roleplay/web': typeof AuthenticatedAppRoleplayWebRoute
   '/activity-logs/': typeof AuthenticatedAppActivityLogsIndexRoute
   '/fortress/': typeof AuthenticatedAppFortressIndexRoute
   '/legends/': typeof AuthenticatedAppLegendsIndexRoute
   '/nickname-dwarves/': typeof AuthenticatedAppNicknameDwarvesIndexRoute
+  '/roleplay/': typeof AuthenticatedAppRoleplayIndexRoute
   '/settings/': typeof AuthenticatedAppSettingsIndexRoute
   '/world-map/': typeof AuthenticatedAppWorldMapIndexRoute
   '/fortress/citizens/$id': typeof AuthenticatedAppFortressCitizensIdRoute
@@ -296,10 +320,13 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginIndexRoute
   '/auth/register': typeof AuthRegisterIndexRoute
+  '/roleplay/tabs': typeof AuthenticatedAppRoleplayTabsRoute
+  '/roleplay/web': typeof AuthenticatedAppRoleplayWebRoute
   '/activity-logs': typeof AuthenticatedAppActivityLogsIndexRoute
   '/fortress': typeof AuthenticatedAppFortressIndexRoute
   '/legends': typeof AuthenticatedAppLegendsIndexRoute
   '/nickname-dwarves': typeof AuthenticatedAppNicknameDwarvesIndexRoute
+  '/roleplay': typeof AuthenticatedAppRoleplayIndexRoute
   '/settings': typeof AuthenticatedAppSettingsIndexRoute
   '/world-map': typeof AuthenticatedAppWorldMapIndexRoute
   '/fortress/citizens/$id': typeof AuthenticatedAppFortressCitizensIdRoute
@@ -335,10 +362,13 @@ export interface FileRoutesById {
   '/_authenticated/_app/': typeof AuthenticatedAppIndexRoute
   '/auth/login/': typeof AuthLoginIndexRoute
   '/auth/register/': typeof AuthRegisterIndexRoute
+  '/_authenticated/_app/roleplay/tabs': typeof AuthenticatedAppRoleplayTabsRoute
+  '/_authenticated/_app/roleplay/web': typeof AuthenticatedAppRoleplayWebRoute
   '/_authenticated/_app/activity-logs/': typeof AuthenticatedAppActivityLogsIndexRoute
   '/_authenticated/_app/fortress/': typeof AuthenticatedAppFortressIndexRoute
   '/_authenticated/_app/legends/': typeof AuthenticatedAppLegendsIndexRoute
   '/_authenticated/_app/nickname-dwarves/': typeof AuthenticatedAppNicknameDwarvesIndexRoute
+  '/_authenticated/_app/roleplay/': typeof AuthenticatedAppRoleplayIndexRoute
   '/_authenticated/_app/settings/': typeof AuthenticatedAppSettingsIndexRoute
   '/_authenticated/_app/world-map/': typeof AuthenticatedAppWorldMapIndexRoute
   '/_authenticated/_app/fortress/citizens/$id': typeof AuthenticatedAppFortressCitizensIdRoute
@@ -373,10 +403,13 @@ export interface FileRouteTypes {
     | '/settings'
     | '/auth/login/'
     | '/auth/register/'
+    | '/roleplay/tabs'
+    | '/roleplay/web'
     | '/activity-logs/'
     | '/fortress/'
     | '/legends/'
     | '/nickname-dwarves/'
+    | '/roleplay/'
     | '/settings/'
     | '/world-map/'
     | '/fortress/citizens/$id'
@@ -408,10 +441,13 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/register'
+    | '/roleplay/tabs'
+    | '/roleplay/web'
     | '/activity-logs'
     | '/fortress'
     | '/legends'
     | '/nickname-dwarves'
+    | '/roleplay'
     | '/settings'
     | '/world-map'
     | '/fortress/citizens/$id'
@@ -446,10 +482,13 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/'
     | '/auth/login/'
     | '/auth/register/'
+    | '/_authenticated/_app/roleplay/tabs'
+    | '/_authenticated/_app/roleplay/web'
     | '/_authenticated/_app/activity-logs/'
     | '/_authenticated/_app/fortress/'
     | '/_authenticated/_app/legends/'
     | '/_authenticated/_app/nickname-dwarves/'
+    | '/_authenticated/_app/roleplay/'
     | '/_authenticated/_app/settings/'
     | '/_authenticated/_app/world-map/'
     | '/_authenticated/_app/fortress/citizens/$id'
@@ -555,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedAppSettingsRouteRoute
     }
+    '/_authenticated/_app/roleplay/': {
+      id: '/_authenticated/_app/roleplay/'
+      path: '/roleplay'
+      fullPath: '/roleplay/'
+      preLoaderRoute: typeof AuthenticatedAppRoleplayIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
     '/_authenticated/_app/nickname-dwarves/': {
       id: '/_authenticated/_app/nickname-dwarves/'
       path: '/nickname-dwarves'
@@ -581,6 +627,20 @@ declare module '@tanstack/react-router' {
       path: '/activity-logs'
       fullPath: '/activity-logs/'
       preLoaderRoute: typeof AuthenticatedAppActivityLogsIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/roleplay/web': {
+      id: '/_authenticated/_app/roleplay/web'
+      path: '/roleplay/web'
+      fullPath: '/roleplay/web'
+      preLoaderRoute: typeof AuthenticatedAppRoleplayWebRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/_app/roleplay/tabs': {
+      id: '/_authenticated/_app/roleplay/tabs'
+      path: '/roleplay/tabs'
+      fullPath: '/roleplay/tabs'
+      preLoaderRoute: typeof AuthenticatedAppRoleplayTabsRouteImport
       parentRoute: typeof AuthenticatedAppRoute
     }
     '/_authenticated/_app/settings/notifications/': {
@@ -769,10 +829,13 @@ const AuthenticatedAppSettingsRouteRouteWithChildren =
 interface AuthenticatedAppRouteChildren {
   AuthenticatedAppSettingsRouteRoute: typeof AuthenticatedAppSettingsRouteRouteWithChildren
   AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppRoleplayTabsRoute: typeof AuthenticatedAppRoleplayTabsRoute
+  AuthenticatedAppRoleplayWebRoute: typeof AuthenticatedAppRoleplayWebRoute
   AuthenticatedAppActivityLogsIndexRoute: typeof AuthenticatedAppActivityLogsIndexRoute
   AuthenticatedAppFortressIndexRoute: typeof AuthenticatedAppFortressIndexRoute
   AuthenticatedAppLegendsIndexRoute: typeof AuthenticatedAppLegendsIndexRoute
   AuthenticatedAppNicknameDwarvesIndexRoute: typeof AuthenticatedAppNicknameDwarvesIndexRoute
+  AuthenticatedAppRoleplayIndexRoute: typeof AuthenticatedAppRoleplayIndexRoute
   AuthenticatedAppWorldMapIndexRoute: typeof AuthenticatedAppWorldMapIndexRoute
   AuthenticatedAppFortressCitizensIdRoute: typeof AuthenticatedAppFortressCitizensIdRoute
   AuthenticatedAppFortressItemsIdRoute: typeof AuthenticatedAppFortressItemsIdRoute
@@ -798,12 +861,15 @@ const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
   AuthenticatedAppSettingsRouteRoute:
     AuthenticatedAppSettingsRouteRouteWithChildren,
   AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppRoleplayTabsRoute: AuthenticatedAppRoleplayTabsRoute,
+  AuthenticatedAppRoleplayWebRoute: AuthenticatedAppRoleplayWebRoute,
   AuthenticatedAppActivityLogsIndexRoute:
     AuthenticatedAppActivityLogsIndexRoute,
   AuthenticatedAppFortressIndexRoute: AuthenticatedAppFortressIndexRoute,
   AuthenticatedAppLegendsIndexRoute: AuthenticatedAppLegendsIndexRoute,
   AuthenticatedAppNicknameDwarvesIndexRoute:
     AuthenticatedAppNicknameDwarvesIndexRoute,
+  AuthenticatedAppRoleplayIndexRoute: AuthenticatedAppRoleplayIndexRoute,
   AuthenticatedAppWorldMapIndexRoute: AuthenticatedAppWorldMapIndexRoute,
   AuthenticatedAppFortressCitizensIdRoute:
     AuthenticatedAppFortressCitizensIdRoute,

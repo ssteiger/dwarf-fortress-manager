@@ -198,6 +198,7 @@ export const VONGALACTIC_NAMES = [
   'Biggest Milker',
   'Foot Fungus',
   'Daffy',
+  'Barry McCockiner',
   'Inch Master',
   'Chris Pratt',
   'Biggie Cheese',
@@ -211,4 +212,9 @@ export const VONGALACTIC_NAMES = [
   'Fish and Chips',
   'Duck Ass',
   'Norwood Reaper',
+  'Barry McBarryface',
+  'Tiki Ron Coco',
+  'Soy Milk Latte',
+  'Dumbledwarf',
+  'Dyggin Mabutt',
 ]

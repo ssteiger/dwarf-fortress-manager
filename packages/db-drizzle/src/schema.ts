@@ -311,6 +311,35 @@ export const fort_unit_notes = pgTable(
 	],
 );
 
+/** The player's role play log for one fortress: scenes, voices and their own telling. */
+export const fort_roleplay_log = pgTable(
+	"fort_roleplay_log",
+	{
+		id: serial().primaryKey().notNull(),
+		user_id: uuid().notNull(),
+		/** "save_dir:site_id", as the chronicle keys the fortress. */
+		fort_key: text().notNull(),
+		game_year: integer(),
+		game_tick: integer(),
+		kind: text()
+			.$type<"scene" | "voice" | "note">()
+			.notNull()
+			.default("note"),
+		title: text().notNull().default(""),
+		body: text().notNull().default(""),
+		unit_ids: integer().array().notNull().default([]),
+		created_at: timestamp({ withTimezone: true, mode: "string" })
+			.defaultNow()
+			.notNull(),
+		updated_at: timestamp({ withTimezone: true, mode: "string" })
+			.defaultNow()
+			.notNull(),
+	},
+	(t) => [
+		index("fort_roleplay_log_fort_idx").on(t.user_id, t.fort_key, t.created_at),
+	],
+);
+
 /** Every nickname given from the nickname page and why; a unit's newest row is theirs. */
 export const fort_nicknames = pgTable(
 	"fort_nicknames",

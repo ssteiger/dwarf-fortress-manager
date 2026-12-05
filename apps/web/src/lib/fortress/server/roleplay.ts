@@ -13,7 +13,17 @@ import { requireSignedInUser } from '~/lib/utils/supabase/server'
 import { formatGameTick, mentionNeedles } from '../format'
 import { VOICE_MODES, type VoiceMode, characterBrief } from '../people/character'
 import { type ChronicleEvent, buildDossiers, callName } from '../people/dossier'
-import { pronouns } from '../people/units'
+import {
+  type Opener,
+  type Setting,
+  type Thread,
+  type Tie,
+  castTies,
+  fortThreads,
+  sceneOpeners,
+  sceneSettings,
+} from '../people/scenes'
+import { firstName, pronouns } from '../people/units'
 import { gameTimeOf } from '../time'
 
 /*
@@ -369,6 +379,193 @@ export const speakAs = createServerFn({ method: 'POST' })
       text: text.replace(speaker, '').trim(),
       model: config.model,
       facts: brief.length + facts.length + mentions.length,
+      cached: false,
+    }
+    remember(key, voiced)
+    return voiced
+  })
+
+// ---------------------------------------------------------------------------
+// Scenes across the fortress
+
+const MAX_CAST = 6
+const MAX_DIRECTION = 600
+const MAX_SCENE_TURNS = 10
+const MAX_SCENE_TURN = 3000
+
+export interface RoleplayBoard {
+  /** "save_dir:site_id", or null before any fortress was read. */
+  fortKey: string | null
+  threads: Thread[]
+}
+
+/** The threads running through the fortress now, each one a scene with its cast. */
+export const getRoleplayBoard = createServerFn({ method: 'GET' }).handler(
+  async (): Promise<RoleplayBoard> => {
+    await requireUser()
+    const fort = await loadFortress()
+    return {
+      fortKey: fort.key,
+      threads: fortThreads(fort.units, gameTimeOf({ world: fort.world })),
+    }
+  },
+)
+
+export interface CastReading {
+  /** The cast as found on the map, in the order asked for. */
+  unitIds: number[]
+  ties: Tie[]
+  settings: Setting[]
+  openers: Opener[]
+}
+
+function castOf(units: FortUnit[], ids: number[]): FortUnit[] {
+  const byId = new Map(units.map((u) => [u.id, u]))
+  return [...new Set(ids)]
+    .slice(0, MAX_CAST)
+    .map((id) => byId.get(id))
+    .filter((u): u is FortUnit => Boolean(u))
+}
+
+/** What ties a cast together, where they might meet and how a scene could open. */
+export const getCastReading = createServerFn({ method: 'GET' })
+  .inputValidator((input: { unitIds: number[] }) => input)
+  .handler(async ({ data }): Promise<CastReading> => {
+    await requireUser()
+    const fort = await loadFortress()
+    const cast = castOf(fort.units, Array.isArray(data.unitIds) ? data.unitIds : [])
+    const ties = castTies(cast)
+    return {
+      unitIds: cast.map((u) => u.id),
+      ties,
+      settings: cast.length ? sceneSettings(cast, ties) : [],
+      openers: cast.length ? sceneOpeners(cast, ties, gameTimeOf({ world: fort.world })) : [],
+    }
+  })
+
+export interface SceneTurn {
+  /** The player's direction, or what the model wrote. */
+  role: 'player' | 'scene'
+  text: string
+}
+
+const SCENE_SYSTEM_PROMPT = [
+  'You write short role play scenes among the inhabitants of a Dwarf Fortress fortress, for a player who role-plays their fortress.',
+  'Stay true to the facts you are given about each character: personality, beliefs, likes, the people they know, their memories, how they stand with each other and what the chronicle says happened. Do not invent deaths, births, battles, artifacts or other events the facts do not give. You may invent dialogue, gestures, feelings and small everyday colour that fit the facts.',
+  'Let each personality set its voice. Dwarves speak plainly and concretely, of stone, drink, craft, kin and grudges. Use names exactly as given.',
+  'Never mention game mechanics or numbers: no stress, focus, needs, labors, skill levels, syndromes, units or ticks.',
+  'Write plain prose: short narration paragraphs, and each spoken line on its own line as Name: what they say. No headings, no lists, no markdown, no preamble, no title.',
+].join(' ')
+
+function cleanSceneTurns(turns: SceneTurn[] | undefined): SceneTurn[] {
+  if (!Array.isArray(turns)) return []
+  return turns
+    .filter((t) => (t.role === 'player' || t.role === 'scene') && typeof t.text === 'string')
+    .slice(-MAX_SCENE_TURNS)
+    .map((t) => ({ role: t.role, text: t.text.trim().slice(0, MAX_SCENE_TURN) }))
+    .filter((t) => t.text)
+}
+
+/** A scene among the cast, or the next beat of one, written by the model as fiction. */
+export const playScene = createServerFn({ method: 'POST' })
+  .inputValidator(
+    (input: {
+      unitIds: number[]
+      setting?: string
+      opener?: string
+      /** What the player wants to happen next. */
+      direction?: string
+      history?: SceneTurn[]
+      fresh?: boolean
+    }) => input,
+  )
+  .handler(async ({ data }): Promise<Voiced> => {
+    await requireUser()
+    const config = readModelConfig()
+    if (!config)
+      throw new Error(
+        'No model is configured. Set LEGENDS_NARRATOR_PROVIDER and LEGENDS_NARRATOR_API_KEY.',
+      )
+    const fort = await loadFortress()
+    const cast = castOf(fort.units, Array.isArray(data.unitIds) ? data.unitIds : [])
+    if (!cast.length) throw new Error('Choose at least one dwarf for the scene')
+    const now = gameTimeOf({ world: fort.world })
+    const events = await fortressEvents(fort.world)
+    const world = fort.world
+    const date = world ? formatGameTick(world.year, world.tick) : 'today'
+    const history = cleanSceneTurns(data.history)
+    const direction = (data.direction ?? '').trim().slice(0, MAX_DIRECTION)
+    const setting = (data.setting ?? '').trim().slice(0, 120) || 'somewhere in the fortress'
+    const opener = (data.opener ?? '').trim().slice(0, MAX_DIRECTION)
+    const ties = castTies(cast)
+    const names = cast.map((u) => firstName(u))
+
+    const lines: string[] = [
+      world
+        ? `Fortress: ${world.site_name || 'unnamed'}, in the world of ${world.name || 'unknown'}. Today is ${date}, ${world.season}.`
+        : '',
+    ]
+    for (const unit of cast) {
+      const needles = mentionNeedles(unit.name).map((n) => n.toLowerCase())
+      const mentions = needles.length
+        ? events
+            .filter(
+              (e) =>
+                e.type !== 'CANCEL_JOB' && needles.some((n) => e.text.toLowerCase().includes(n)),
+            )
+            .slice(0, 6)
+        : []
+      lines.push(
+        '',
+        `About ${firstName(unit)}:`,
+        ...characterBrief(unit, now)
+          .slice(0, cast.length > 3 ? 14 : 22)
+          .map((l) => `- ${l}`),
+        ...mentions.map((e) => `- The chronicle says: ${e.text}`),
+      )
+    }
+    if (ties.length)
+      lines.push('', 'How they stand with each other:', ...ties.map((t) => `- ${t.text}`))
+    lines.push(
+      '',
+      `The scene: ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0]}, ${setting.charAt(0).toLowerCase()}${setting.slice(1)}.`,
+    )
+    if (opener) lines.push(`How it opens: ${opener}`)
+    if (history.length) {
+      lines.push('', 'The scene so far:')
+      for (const t of history)
+        lines.push(t.role === 'player' ? `(The player asked for: ${t.text})` : t.text)
+      lines.push(
+        '',
+        direction
+          ? `The player asks for this next: ${direction}. Continue the scene from where it left off, 80 to 180 words.`
+          : 'Continue the scene from where it left off, 80 to 180 words.',
+      )
+    } else
+      lines.push(
+        '',
+        direction ? `The player asks for this: ${direction}.` : '',
+        'Write the scene, 150 to 260 words. Give every character at least one line. End on a beat that leaves room for the player to steer what happens next.',
+      )
+    const user = lines
+      .filter((line, i, all) => line !== '' || (i > 0 && all[i - 1] !== ''))
+      .join('\n')
+
+    const key = `${config.model}:scene:${user}`
+    const hit = cache.get(key)
+    if (hit && !data.fresh && Date.now() - hit.at < CACHE_TTL_MS)
+      return { ...hit.value, cached: true }
+    const text = await complete(config, {
+      system: SCENE_SYSTEM_PROMPT,
+      user,
+      temperature: 0.9,
+      maxTokens: 900,
+      timeoutMs: 120_000,
+    })
+    const voiced: Voiced = {
+      text: text.trim(),
+      model: config.model,
+      facts: lines.length,
       cached: false,
     }
     remember(key, voiced)
